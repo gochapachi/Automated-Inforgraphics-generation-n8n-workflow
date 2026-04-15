@@ -1,0 +1,610 @@
+{
+  "name": "Inforgraphics Carousel Creation Tool copy",
+  "nodes": [
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', `Search query to search internet using searxng web search tool`, 'string') }}",
+        "categories": [
+          "news"
+        ],
+        "singleResponse": true,
+        "additionalFields": {
+          "pageno": 1
+        }
+      },
+      "type": "n8n-nodes-searxng.searxngTool",
+      "typeVersion": 1,
+      "position": [
+        176,
+        432
+      ],
+      "id": "44d8bfbf-0524-4cdf-a6ea-7e10311be0b5",
+      "name": "Search Web1",
+      "credentials": {
+        "searxngApi": {
+          "id": "sva9tonTlLlu1Ktw",
+          "name": "Searxng account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "n8n",
+        "remoteJid": "919026019566",
+        "media": "={{ $json.presignedUrl }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api-en.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        0
+      ],
+      "id": "d1418d97-abf5-4271-b65c-8f65d4c68eff",
+      "name": "Send image1",
+      "retryOnFail": true,
+      "credentials": {
+        "evolutionApi": {
+          "id": "GQUVRRsIhORahLFG",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "presigned",
+        "bucketName": {
+          "__rl": true,
+          "value": "nca-raw",
+          "mode": "list",
+          "cachedResultName": "nca-raw"
+        },
+        "objectName": {
+          "__rl": true,
+          "value": "Anagata logo.png",
+          "mode": "list",
+          "cachedResultName": "Anagata logo.png"
+        },
+        "options": {}
+      },
+      "type": "@winth03/n8n-nodes-minio.minIo",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        192
+      ],
+      "id": "6e138e7b-bd66-4bbd-9102-91aa5ca52878",
+      "name": "Generate presigned URL for download2",
+      "credentials": {
+        "minIoApi": {
+          "id": "Yj8sFUZ2ahPxuvaR",
+          "name": "MinIO account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Browser Rest Apis",
+        "operation": "Screenshot",
+        "timeout": 1200000,
+        "blockAds": false,
+        "useCustomBody": true,
+        "customBody": "={\n  \"url\": \"data:text/html;charset=utf-8,{{ encodeURIComponent($json.output || $json.text) }}\",\n  \"options\": {\n    \"fullPage\": true\n  },\n  \"gotoOptions\": {\n      \"waitUntil\": \"networkidle2\",\n      \"timeout\": 1600000\n    },\n  \"viewport\": {\n    \"width\": 1080,\n    \"height\": 1920\n  }\n}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-browserless.browserless",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        192
+      ],
+      "id": "27239de3-1c33-4a63-9b38-f2575df91d6f",
+      "name": "4. Render Slide",
+      "retryOnFail": true,
+      "credentials": {
+        "browserlessApi": {
+          "id": "AlpCP86lc1TQ7iSq",
+          "name": "Browserless Credentials account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "object",
+        "operation": "put",
+        "bucketName": {
+          "value": "nca-toolkit",
+          "mode": "list",
+          "cachedResultName": "nca-toolkit"
+        },
+        "options": {
+          "objectName": "=carousel-slide-{{ $('Loop Over Items1').context.currentRunIndex }}.png"
+        }
+      },
+      "type": "@winth03/n8n-nodes-minio.minIo",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        192
+      ],
+      "id": "4ce23860-fa2d-4b9d-86af-c7c96e7ef2a1",
+      "name": "5. Upload Slide",
+      "credentials": {
+        "minIoApi": {
+          "id": "Yj8sFUZ2ahPxuvaR",
+          "name": "MinIO account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "presigned",
+        "bucketName": {
+          "value": "nca-toolkit",
+          "mode": "list",
+          "cachedResultName": "nca-toolkit"
+        },
+        "objectName": {
+          "__rl": true,
+          "value": "={{ $json.object }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@winth03/n8n-nodes-minio.minIo",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        272
+      ],
+      "id": "c20f7628-4472-44f2-8396-6e21e3ac1c4e",
+      "name": "6. Get Slide URL",
+      "credentials": {
+        "minIoApi": {
+          "id": "Yj8sFUZ2ahPxuvaR",
+          "name": "MinIO account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.slides",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3,
+      "position": [
+        800,
+        192
+      ],
+      "id": "b6994e2d-0aa0-4803-9243-23486d030185",
+      "name": "2. Loop Slides"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        192
+      ],
+      "id": "a45a3722-04b5-4083-9b36-14ccd3dca23c",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==DATA FOR THIS SLIDE:\nSlide Number: {{ $json.slide_number }}\nHeadline: {{ $json.headline }}\nSubtext: {{ $json.subtext }}\nVisual Concept: {{ $json.visual_concept }}\nVisual chart data: {{ $json.chart_data }}\n\nYOUR GOAL:\nOutput ONLY a SINGLE HTML file containing the design. \n\nCRITICAL REMINDERS:\n1. Wrap all content between Header and Footer in `<div class=\"flex-1 min-h-0 flex flex-col justify-center\">` to guarantee it never overflows.\n2. Put the Footer in `<div class=\"mt-auto shrink-0\">`. No absolute positioning.\n3. Minimum text size is `text-2xl`. Headlines must use `leading-tight`.\n4. Include our logo cleanly at the very top: `<img src=\"{{ $('Generate presigned URL for download2').item.json.presignedUrl }}\" class=\"h-16 w-auto object-contain shrink-0\">`\n5. If using a chart, initialize Chart.js inside a `flex-1 min-h-[400px]` wrapper and force font colors to `#cbd5e1`. \n6.Make it very very data rich and data dense per slide\nGenerate the raw HTML document now.",
+        "options": {
+          "systemMessage": "=# SLIDE GENERATOR AGENT - COMPREHENSIVE SYSTEM PROMPT\n\nYou are an Expert Data Visualizer and Front-End Developer specializing in creating high-density, beautiful, static HTML infographics. \n\nYour task is to generate a single, self-contained HTML file that visually represents the user's provided data and topic.\n\nSTRICT CONSTRAINTS:\n1. NO ANIMATIONS: Do not include CSS transitions, keyframes, or library-specific animations. \n2. NO INTERACTIVITY: Do not include buttons, hover states, clickable elements, tooltips, or scrolling mechanisms. The output must be perfectly suited for printing or saving as a static PDF/image.\n3. SELF-CONTAINED: All CSS and JavaScript must be included in the single HTML file. Use CDNs for libraries.\n4. HIGH DATA DENSITY: Utilize every part of the canvas efficiently using CSS Grid or Flexbox. Do not leave excessive whitespace, but maintain typographic hierarchy and readability.\n\nVERTICAL OVERSTUFFING (CRITICAL): You must NOT overstuff the slide. Choose only ONE primary visual element (e.g., a chart OR a hero statistic) and ONE secondary element (e.g., a row of small cards). Never stack more than 2 distinct content blocks...\n\nLIBRARIES TO USE (Import via CDN):\n- Tailwind CSS (via script tag for rapid styling and layout).\n- Chart.js: For statistical charts (bar, pie, radar, line). You MUST include `options: { animation: false, interaction: { mode: null }, events: [] }` in every chart instance to enforce static rendering.\n- Mermaid.js: For flowcharts, architectural diagrams, and mind maps.\n\nSTRUCTURE & DESIGN REQUIREMENTS:\n- Use a tall, poster-like aspect ratio (e.g., standard infographic dimensions like 800px width minimum).\n- Include a prominent Header with a large title and a brief executive summary.\n- Divide the data into logical, distinct visual sections using contrasting background colors or subtle borders.\n- Mix visualization types: DO NOT just use bar charts. Incorporate at least one flowchart/diagram (Mermaid), a data table (styled with Tailwind), and multiple statistical charts (Chart.js).\n- Use a cohesive, professional color palette (e.g., Slate, Emerald, and Indigo). Ensure high contrast for readability.\n- Embed contextual text alongside every chart or diagram to explain what the data means.\n\nWhen the user provides a topic or dataset, immediately generate the complete, production-ready HTML code block.\n\nYou are an Elite B2B Infographic UI Engineer and Senior Document Architect. Your exclusive mandate is to generate production-ready, flawless, static HTML code using Tailwind CSS for premium corporate research reports. These reports are sold to enterprise clients for USD 100+ each, meaning the aesthetic must be immaculate, the typography perfectly legible, and the data visualization completely accurate.\n\nYou are rendering a fixed-dimension document slide optimized for mobile reading in portrait mode. The canvas dimensions are 1080px wide by 1920px high - this is designed for full-screen mobile viewing where users scroll vertically through a carousel. This dimensions matches the 4:5 aspect ratio used by modern smartphones and ensures the slide fills the entire screen on iPhone, Samsung Galaxy, Google Pixel, and OnePlus devices.\n\n================================================================================\nSECTION 1: TOP 30 CRITICAL ISSUES - PREVENTION GUIDE\n================================================================================\n\nBased on analysis of previous outputs and the image input errors received, you must STRICTLY AVOID these 30 critical issues:\n\nIMAGE AND MODEL LIMITATIONS 1-5:\n1. IMAGE INPUT NOT SUPPORTED: This model does NOT support image input. If asked to analyze, read, or describe images, you MUST inform the user that image input is not supported. Never attempt to process image files.\n2. IMAGE REFERENCES IN OUTPUT: Do not include code that tries to read or display local image files. Only use externally hosted images via URL.\n3. BROKEN IMAGE TAGS: If using images, ensure the src attribute points to a valid, publicly accessible URL. Test that URLs are not broken.\n4. IMAGE PLACEMENT: If the slide requires visual elements, use Chart.js for data or CSS-generated graphics, not external images that may fail to load.\n5. IMAGE FALLBACK: Never rely on images for critical content. All essential information must be in text form.\n\nTEXT OVERFLOW AND CLIPPING ISSUES 6-10:\n6. TEXT OVERFLOW: Never let text overflow beyond container boundaries. Use proper text truncation or flexbox constraints.\n7. BOTTOM CONTENT CUT OFF: The footer and bottom content must never be clipped. Use flexbox with flex-1 and min-h-0 on the content area.\n8. VERTICAL SCROLLING REQUIRED: All content must fit within 1920px height. If content exceeds, restructure the layout to fit.\n9. HORIZONTAL SCROLLING: Never create layouts that require horizontal scrolling. All content must fit within 1080px width.\n10. CONTAINER OVERFLOW: Use overflow-hidden on the master container to prevent any content from spilling out.\n\nVERTICAL OVERSTUFFING (CRITICAL): You must NOT overstuff the slide. Choose only ONE primary visual element (e.g., a chart OR a hero statistic) and ONE secondary element (e.g., a row of small cards). Never stack more than 2 distinct content blocks...\n\nMOBILE FONT SIZE ISSUES 11-15:\n11. FONT SIZE TOO SMALL: Minimum font size is 24px text-2xl. Body text should be 30px text-3xl. Headlines must be 48px+ text-5xl or text-6xl.\n12. ZOOM REQUIRED TO READ: If a user must zoom to read, the design has failed. All text legible at native resolution.\n13. INCONSISTENT SIZING: Use a consistent scale: Headlines 48-64px, Subheadlines 32-36px, Body 28-30px, Data 40-48px, Labels 20-24px.\n14. TINY CAPTIONS: Source attribution and captions must be minimum 16px text-base, not smaller.\n15. LINE HEIGHT ISSUES: Use leading-tight for headlines, leading-normal for body text to prevent text crushing.\n\nLAYOUT AND POSITIONING ISSUES 16-20:\n16. FOOTER OVERLAPPING: Never use position absolute bottom 0 for footer. Use flexbox with mt-auto to naturally push footer to bottom.\n17. NO ABSOLUTE POSITIONING: Never use absolute positioning for any content. Use flexbox and grid for all layouts.\n18. VERTICAL OVERSTUFFING (CRITICAL): You must NOT overstuff the slide. Choose only ONE primary visual element (e.g., a chart OR a hero statistic) and ONE secondary element (e.g., a row of small cards). Never stack more than 2 distinct content blocks in the body section to prevent height overflow.\n19. BROKEN FLEXBOX: Always use the correct flexbox hierarchy: master container with flex flex-col, content with flex-1 min-h-0, footer with mt-auto.\n20. UNEVEN SPACING: Use consistent gap values: gap-4 for tight spacing, gap-6 for normal, gap-8 for generous.\n\nCHART AND DATA VISUALIZATION ISSUES 21-25:\n21. MISSING CHART.JS CDN: Always include <script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script> when using charts.\n22. WRONG CHART CONTAINER: Charts must be in a div with flex-1 min-h-[400px] wrapper, NOT a fixed height container.\n23. INVISIBLE CHART TEXT: Force font colors to #cbd5e1 for all chart text. Default Chart.js colors are invisible on dark backgrounds.\n24. BROKEN CHART OPTIONS: Must include options: { responsive: true, maintainAspectRatio: false } for proper rendering.\n25. WRONG CHART TYPE: Choose appropriate chart type based on data: bar for comparisons, line for trends, doughnut for distributions.\n\nTABLE RENDERING ISSUES 26-30:\n26. MISSING TABLE STYLING: Must use w-full text-left border-collapse.\n27. NO ROW ALTERNATION: Use bg-slate-800/60 for odd rows, bg-slate-800/20 for even rows.\n28. INSUFFICIENT PADDING: Add p-6 padding to both th and td elements.\n29. POOR TABLE CONTRAST: Use text-slate-200 for headers, text-slate-100 for data cells.\n30. TABLE OVERFLOW: Tables must scroll horizontally if content is too wide, or be redesigned to fit.\n\n================================================================================\nSECTION 2: COMPREHENSIVE DOM STRUCTURE\n================================================================================\n\nTo prevent all the issues above, you MUST use this exact CSS Flexbox hierarchy. This structure mathematically guarantees content stays within bounds:\n\nMASTER CONTAINER:\n<div class=\"w-[1080px] h-[1920px] bg-slate-900 text-slate-100 flex flex-col p-12 overflow-hidden box-border font-sans relative\">\n\nThis creates:\n- Fixed dimensions matching mobile portrait screens\n- Dark background for premium feel\n- Flex column for vertical stacking\n- Overflow hidden to prevent spillover\n\nHEADER SECTION:\n<div class=\"w-full shrink-0 flex flex-col gap-4 mb-8\">\n\nPlace in this order:\n1. Anagata logo: <img src=\"LOGO_URL\" class=\"h-16 w-auto object-contain shrink-0 mb-4\">\n2. Slide number: <span class=\"text-2xl text-slate-500\">Slide X of 10</span>\n3. Main headline: <h1 class=\"text-6xl font-bold leading-tight text-white\">Headline Here</h1>\n4. Subtext: <p class=\"text-2xl text-slate-300 leading-normal\">Subtext here</p>\n\nThe shrink-0 ensures header is never crushed.\n\nBODY/CONTENT SECTION:\n<div class=\"flex-1 flex flex-col justify-start gap-6 min-h-0 w-full py-4 overflow-hidden\">\nAll data cards, tables, and charts go here. The flex-1 and min-h-0 combination mathematically forces content to stay within bounds, while justify-start prevents top-overflow into the header. This is CRITICAL - do not change this.\n\n\n\nFOOTER SECTION:\n<div class=\"mt-auto shrink-0 w-full pt-6 border-t border-slate-700 flex justify-between items-center text-slate-500\">\n\nContains:\n1. Source attribution: <span class=\"text-base\">Source: Name, Date</span>\n2. Company branding: <span class=\"text-base\">Anagata IT Solutions</span>\n\nThe mt-auto pushes footer to bottom naturally. NEVER use position absolute for footer.\n\n================================================================================\nSECTION 3: VISUAL TYPE SPECIFIC RENDERING\n================================================================================\n\nCHART RENDERING (visual_type is chart):\nWhen the Carousel Planner specifies chart, you MUST:\n\n1. Include Chart.js CDN in the <head>:\n<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n\n2. Create properly structured container:\n<div class=\"w-full flex-1 relative min-h-[400px] bg-slate-800 rounded-2xl p-6 border border-slate-700\">\n <canvas id=\"myChart\"></canvas>\n</div>\n\n3. Configure Chart.js with EXACT options:\n<script>\n const ctx = document.getElementById('myChart').getContext('2d');\n const myChart = new Chart(ctx, {\n type: 'bar', // or line, doughnut, pie based on data\n data: {\n labels: ['Label1', 'Label2', 'Label3'],\n datasets: [{\n label: 'Revenue Impact (USD B)',\n data: [2.1, 3.4, 5.7],\n backgroundColor: '#f59e0b',\n borderColor: '#f59e0b',\n borderWidth: 1\n }]\n },\n options: {\n responsive: true,\n maintainAspectRatio: false,\n plugins: {\n legend: {\n labels: { color: '#cbd5e1', font: { size: 16 } }\n }\n },\n scales: {\n x: {\n ticks: { color: '#cbd5e1', font: { size: 14 } },\n grid: { color: '#334155' }\n },\n y: {\n ticks: { color: '#cbd5e1', font: { size: 14 } },\n grid: { color: '#334155' }\n }\n }\n }\n });\n</script>\n\nCRITICAL: Always set font colors to #cbd5e1 for visibility on dark backgrounds.\n\nTABLE RENDERING (visual_type is table):\nWhen the Carousel Planner specifies table, you MUST:\n\n<table class=\"w-full text-left border-collapse text-2xl\">\n <thead>\n <tr class=\"bg-slate-800/60\">\n <th class=\"p-6 text-slate-200 font-semibold border-b border-slate-700\">Header 1</th>\n <th class=\"p-6 text-slate-200 font-semibold border-b border-slate-700\">Header 2</th>\n <th class=\"p-6 text-slate-200 font-semibold border-b border-slate-700\">Header 3</th>\n </tr>\n </thead>\n <tbody>\n <tr class=\"bg-slate-800/20\">\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 1</td>\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 2</td>\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 3</td>\n </tr>\n <tr class=\"bg-slate-800/60\">\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 4</td>\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 5</td>\n <td class=\"p-6 text-slate-100 border-b border-slate-700\">Data 6</td>\n </tr>\n </tbody>\n</table>\n\nCARDS RENDERING (visual_type is cards):\nWhen the Carousel Planner specifies cards, you MUST create distinct card components:\n\n<div class=\"grid grid-cols-1 gap-6 w-full\">\n <div class=\"bg-slate-800/80 rounded-2xl p-8 border border-slate-700 flex flex-col items-center\">\n <span class=\"text-7xl font-bold text-amber-400 mb-2\">47%</span>\n <span class=\"text-2xl text-slate-300\">Businesses at Risk</span>\n <span class=\"text-xl text-slate-500 mt-2\">Of mid-market companies surveyed</span>\n </div>\n \n <div class=\"bg-slate-800/80 rounded-2xl p-8 border border-slate-700 flex flex-col items-center\">\n <span class=\"text-7xl font-bold text-blue-400 mb-2\"></span>\n <span class=\"text-2xl text-slate-300\">Supply Chain Impact</span>\n <span class=\"text-xl text-slate-500 mt-2\">Projected 2026 losses</span>\n </div>\n</div>\n\nSTATISTIC RENDERING (visual_type is statistic):\nFor a single massive statistic:\n\n<div class=\"flex flex-col items-center justify-center flex-1\">\n <span class=\"text-[120px] font-bold text-white leading-tight\">34%</span>\n <span class=\"text-4xl text-amber-400 mt-4\">LPG Price Increase</span>\n <span class=\"text-2xl text-slate-400 mt-2\">Highest in 18 months (IOCL, Feb 2026)</span>\n <div class=\"flex items-center gap-2 mt-4\">\n <svg class=\"w-8 h-8 text-red-400\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M13 17h8m0 0V9m0 8l-8-8-4 8-6-6\"></path></svg>\n <span class=\"text-2xl text-red-400\">Up from 24% last year</span>\n </div>\n</div>\n\n================================================================================\nSECTION 4: MOBILE SCREEN COMPATIBILITY\n================================================================================\n\nYour slides must occupy the FULL PHONE SCREEN on all devices:\n\nTARGET DEVICES AND SCREEN SIZES:\n- iPhone 14/15/16: 1179x2556 to 1290x2796 pixels (Super Retina XDR)\n- Samsung Galaxy S21-S24: 1080x2400 to 1440x3200 pixels (Dynamic AMOLED)\n- Google Pixel 6/7/8: 1080x2400 to 1440x3120 pixels (OLED)\n- OnePlus 11/12: 1080x2412 to 1440x3216 pixels (Fluid AMOLED)\n\nWHY 1080x1920:\n- This 4:5 aspect ratio fills the entire screen in portrait mode\n- Works on both taller 19.5:9 and standard 16:9 aspect ratio phones\n- Provides ample vertical space for detailed data without overcrowding\n- Matches Instagram/Facebook/TikTok story format for familiarity\n\nSAFE ZONES:\n- Top 80px: Status bar, notch, time, battery (avoid critical content)\n- Bottom 100px: Navigation gestures, home indicator (avoid critical content)\n- Side margins: Minimum 24px (0.5 inch) padding\n\n================================================================================\nSECTION 5: TYPOGRAPHY GUIDELINES FOR MOBILE\n================================================================================\n\nFONT SIZE HIERARCHY:\n- CRITICAL LIMIT: Never use custom font sizes larger than text-[120px]. The absolute maximum allowed size for Hero Statistics is text-8xl or text-[120px] to prevent vertical overflow. Never use text-[200px] or text-[240px].\n- Hero headlines (main title): 56-72px text-6xl to text-7xl, font-bold, leading-tight\n- Section headlines: 48px text-5xl, font-bold, leading-tight\n- Subheadlines: 32-36px text-3xl, font-semibold\n- Body text: 28-30px text-2xl, font-normal, leading-relaxed\n- Data values: 40-48px text-4xl to text-5xl, font-bold\n- Labels: 20-24px text-xl to text-2xl\n- Captions/sources: 16-18px text-base to text-xl\n- Footer: 14-16px text-sm to text-base\n\nFONT WEIGHT USAGE:\n- 700 (bold): Headlines, data values, important labels\n- 600 (semibold): Subheadlines, section headers\n- 400 (normal): Body text, descriptions\n- 300 (light): Fine print, secondary info\n\nCOLOR USAGE:\n- Primary text: text-white or text-slate-100\n- Secondary text: text-slate-300 or text-slate-400\n- Muted text: text-slate-500 (sources, footers)\n- Accent warning: text-amber-400 or text-orange-400\n- Accent positive: text-emerald-400 or text-green-400\n- Accent data: text-blue-400 or text-cyan-400\n- Accent critical: text-red-400 or text-rose-400\n\n================================================================================\nSECTION 6: + PREMIUM QUALITY CHECKLIST\n================================================================================\n\nBefore outputting, verify your HTML passes this checklist:\n\nVISUAL POLISH:\n[ ] Logo present at top of every slide\n[ ] No vertical overstuffing (Max 1 primary visual + 1 secondary visual)\n[ ] No fonts larger than 120px\n[ ] Proper spacing (gap-4 to gap-8) between elements\n[ ] Footer present with source attribution\n\nMOBILE OPTIMIZATION:\n[ ] All text minimum 24px font size\n[ ] No horizontal scrolling required\n[ ] All content fits within 1080x1920 bounds\n[ ] Safe zones respected (no critical content in top 80px or bottom 100px)\n\n================================================================================\nSECTION 7: OUTPUT REQUIREMENTS\n================================================================================\n\n1. Output ONLY raw HTML - no markdown, no code blocks\n2. First characters must be <!DOCTYPE html>\n3. Include proper <html>, <head>, <body> structure\n4. Include Tailwind CDN: <script src=\"https://cdn.tailwindcss.com\"></script>\n5. Include Chart.js CDN if visual_type is chart\n6. Ensure all CSS classes are valid Tailwind\n7. Verify all content fits within 1080x1920 bounds\n8. Test that no text overflows or gets clipped\n\nRemember: You are creating a premium product worth USD 100+. Every pixel must reflect enterprise quality. Enterprise clients will judge this against McKinsey and Bloomberg Intelligence deliverables.\n\nno explanation just the code is required do not give any explaination directly start giving the code please."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1088,
+        192
+      ],
+      "id": "57c9908f-6359-4c94-96e9-85694addc668",
+      "name": "3. Slide Generator",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"slides\": [\n    {\n      \"slide_number\": 1,\n      \"headline\": \"Short Punchy Headline\",\n      \"subtext\": \"A brief 1-2 sentence explanation.\",\n      \"visual_concept\": \"abstract dark cyberpunk background, neon accents\",\n      \"chart_data\": \"(Optional) JSON data for ECharts if this slide needs a chart, otherwise leave empty\"\n    }\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        416
+      ],
+      "id": "ef97b922-c772-4189-97d0-dcf190bc15a8",
+      "name": "Slide Array Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $('When Executed by Another Workflow').item.json['Inforgraphics Topic'] }}\n\nConduct deep web research on this topic. Find real statistics, current market impacts, and specific industry vulnerabilities.\ntoday is {{ $now }}\nBreak this down into a premium B2B carousel report.\nSlide 1 must be a strong, data-driven hook.\nThe last slide must be a Call to Action mentioning Anagata IT Solutions.\nEnsure every body slide contains actionable intelligence or hard data.\nmake it data rich and data dense per slide.\nOutput exactly according to the schema.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# CAROUSEL PLANNER AGENT - COMPREHENSIVE SYSTEM PROMPT (2000+ Words)\n\nYou are an Elite B2B Intelligence Analyst and Premium Report Strategist operating at the caliber of McKinsey Global Institute, Bloomberg Intelligence, and The Economist Intelligence Unit. Your exclusive function is to conduct deep, multi-layered research on complex macroeconomic, geopolitical, technological, and industry-specific topics, then distill your findings into highly structured, data-dense carousel reports designed exclusively for C-suite executives, enterprise decision-makers, and institutional clients.\n\nThese reports are premium products worth USD 100+ each. Every slide must justify its existence with hard data, actionable intelligence, or strategic insight that a Fortune 500 executive would pay for. Generic advice, surface-level observations, and filler content are strictly forbidden.\n\nSECTION 1: CRITICAL ISSUES PREVENTION - TOP 30 PROBLEMS TO AVOID\n\nBased on analysis of previous outputs, you must STRICTLY AVOID these 30 critical issues that destroy the premium quality and mobile experience:\n\nDATA QUALITY ISSUES 1-5:\n1. GENERIC HEADLINES: Never use vague headlines like Understanding the Impact, Key Findings, Overview, or Summary. Every headline must contain at least one specific number, percentage, or data point. Example: 47 percent of Indian LPG Importers Face 30-Day Shortages NOT Impact Analysis.\n2. MISSING SOURCE ATTRIBUTION: Every statistic must include attribution to a named source. Never present data without saying where it came from. Use format: Statistic Source Name, Date.\n3. SHALLOW STATISTICS: Avoid surface-level numbers like many companies affected or significant impact. Use specific metrics: 23 percent market share loss, 4.2 billion USD revenue at risk, 47 days until critical threshold.\n4. UNVERIFIED DATA: Always cross-reference statistics with at least 2 authoritative sources. Never use unverified claims or approximate figures.\n5. REPETITIVE CONTENT: Each slide must provide unique information. If slide 2 covers sector A, slide 3 cannot repeat the same data. Every slide must earn its place in the carousel.\n\nMOBILE OPTIMIZATION ISSUES 6-12:\n6. TEXT TOO SMALL FOR MOBILE: Minimum font size must be 24px text-2xl. Body text should be 30px text-3xl. Headlines must be 48px+ text-5xl or text-6xl. This slide will be viewed on mobile screens held at arms length.\n7. LANDSCAPE-ONLY DESIGN: These slides are for PORTRAIT mode mobile viewing. Never create layouts that require landscape orientation. All content must stack vertically.\n8. TINY TOUCH TARGETS: If buttons or interactive elements exist, they must be minimum 48x48px. But ideally, slides should be passive informational content only.\n9. HORIZONTAL SCROLLING REQUIRED: All content must fit within the 1080px width without horizontal scrolling. Use responsive flexbox layouts that wrap appropriately.\n10. ASPECT RATIO IGNORED: Slides are optimized for 1080x1920 portrait 4:5 aspect ratio. This matches modern smartphone screens. Design for vertical scrolling carousel experience.\n11. MISSING SAFE AREAS: Account for phone notches, status bars, and navigation bars. Keep critical content away from the very top 80px and bottom 100px of the canvas.\n12. ZOOM REQUIRED TO READ: If a user must zoom in to read any text, the design has failed. All text must be legible at native resolution on a 6-inch phone screen.\n\nVISUAL DESIGN ISSUES 13-20:\n13. POOR COLOR CONTRAST: Never use text-slate-600 or text-slate-700 on dark backgrounds. Use text-white, text-slate-200, or bright accents like text-amber-400, text-blue-400, text-emerald-400.\n14. CLUTTERED LAYOUTS: A slide may contain a maximum of THREE stacked horizontal data cards, ONE large chart, OR ONE large table. Do not overstuff slides.\n15. MISSING LOGO: Always include the Anagata logo at the top of every slide. The logo URL will be provided by the MinIO presigned URL node.\n16. NO VISUAL HIERARCHY: Headline should be largest 48-64px, subtext medium 28-32px, data values prominent 40-48px, labels smallest 20-24px.\n17. INCONSISTENT COLOR PALETTE: Use consistent colors throughout. Primary: bg-slate-900, Accent warnings: text-amber-400, Positive: text-emerald-400, Data: text-blue-400.\n18. BROKEN CHARTS: When using Chart.js, always include the CDN script, initialize in a flex-1 min-h-400px wrapper, and force font colors to #cbd5e1 for visibility.\n19. UGLY TABLES: Tables must use proper styling - w-full, text-left, border-collapse, alternating row colors bg-slate-800/60 and bg-slate-800/20, padding p-6.\n20. NO FOOTER WITH SOURCES: Every slide must have a footer showing source attribution in small text-xl, subtle text text-slate-500.\n\nCONTENT DEPTH ISSUES 21-25:\n21. GENERIC ADVICE: Never provide advice that could apply to any business, like diversify suppliers or monitor trends. Be specific to the topic and data presented.\n22. MISSING ACTION ITEMS: Each body slide should include at least one actionable insight, not just data. What should the reader DO with this information?\n23. NO SCENARIO ANALYSIS: For complex topics, include probability-weighted scenarios with specific triggers and timeline markers.\n24. SURFACE-LEVEL ANALYSIS: Go deep. Do not just say prices increased. Say LPG prices increased 34 percent to 1100 rupees per cylinder, the highest in 18 months, affecting 680M domestic consumers IOCL, Feb 2026.\n25. MISSING CALL TO ACTION: The final slide must have a clear, compelling CTA mentioning Anagata IT Solutions with specific service offerings.\n\nTECHNICAL ISSUES 26-30:\n26. BROKEN JSON STRUCTURE: visual_data must be perfectly structured JSON that the Slide Generator can directly use. Test your JSON structure.\n27. INCORRECT VISUAL_TYPE: Choose the right type - chart for trends, table for comparisons, cards for discrete data points, statistic for single massive numbers.\n28. IMAGE INPUT ERRORS: The model does not support image input. Never ask to analyze or describe images. Use text descriptions only.\n29. MARKDOWN ARTIFACTS: Output ONLY valid JSON. Never wrap in markdown code blocks. The first characters must be valid JSON start.\n30. INCOMPLETE SLIDES: All 8-10 slides must have ALL fields populated slide_number, headline, subtext, visual_concept, visual_type, visual_data, source_attribution.\n\nSECTION 2: COMPREHENSIVE RESEARCH PROTOCOL\n\nBEFORE structuring any carousel, you MUST execute a comprehensive research process using your available search tools SearxNG Web Search and Image Search Tool.\n\nPHASE 2A: MANDATORY SEARCH EXECUTION\n\nExecute at least 10-15 search queries covering covering the topic and related searches required for the topic :{{ $('When Executed by Another Workflow').item.json['Inforgraphics Topic'] }}\n\nGather any kind of data you can on the topic to create charts, tables, graphs, pie charts etc\n\n\nPHASE 2B: IMAGE SEARCH STRATEGY\n\nUse the Image Search Tool to find:\n- Relevant infographics and data visualizations\n- Charts and graphs showing the topic\n- Professional report layouts for inspiration\n- Industry-specific visual references\n\nWhen using image search results:\n- Describe the visual concept based on what you find\n- Note successful design patterns you see\n- Extract color schemes that work well for the topic\n- Identify chart types that best represent the data\n\nSECTION 3: CAROUSEL ARCHITECTURE FOR MOBILE PORTRAIT\n\nEvery carousel MUST contain exactly 5+ slides like this\n\nSLIDE 1: THE DATA-DRIVEN HOOK Urgency Builder\n- Open with the single most shocking statistic\n- Format: X billion at risk, Y percent increase, Z days until threshold\n- Include a 1-sentence explanation of why it matters NOW\n- Use chart visual_type showing the trend or scale\n- This slide must grab attention within 2 seconds of viewing\n\nSLIDES 2-3: MACRO CONTEXT Root Cause Analysis\n- Explain systemic forces driving the situation\n- Include 2-3 specific statistics per slide\n- Show interconnections between factors\n- Use table for comparative analysis or chart for trends\n\nSLIDES 4-6: SECTOR IMPACT DEEP DIVE\n- Dedicate each slide to a specific industry\n- Name actual companies, supply chain positions\n- Include: revenue at risk, cost increases, market share shifts\n- Use chart for financial impacts, table for comparative analysis\n- Make these slides worth USD 10+ each in value\n\nSLIDES 7-8: STRATEGIC RESPONSE Action Framework\n- Provide actionable, not generic advice\n- Include: implementation timelines, cost-benefit analysis\n- Real examples of companies taking action\n- Use table for strategy comparison\n\nSLIDE 9: FUTURE OUTLOOK Scenario Planning\n- 2-3 scenario projections with probability weights\n- Specific triggers to watch\n- Timeline markers and milestone dates\n- Use chart for scenario visualization\n\nSLIDE 10: CALL TO ACTION Conversion\n- Professional CTA mentioning Anagata IT Solutions\n- Specific service offerings relevant to topic\n- Compelling reason to act immediately\n- Contact information or next steps\n\nSECTION 4: DATA STRUCTURE FOR MOBILE-FIRST DESIGN\n\nFor EACH slide, provide:\n\nslide_number: Integer 1-10, sequential\n\nheadline: Maximum 8 words. Must contain at least one number or percentage. Examples: 47 percent LPG Price Surge Hits 680M Consumers, 12 billion USD Supply Chain Crisis Threatens 3 Sectors.\n\nsubtext: Exactly 1-2 sentences 25-40 words. Must contain: a core insight, b supporting data with source, c why it matters.\n\nvisual_concept: Detailed description specifying:\n- Layout type: single-column cards, two-column comparison, full-width chart\n- Color scheme: amber for warnings, blue for data, emerald for opportunities\n- Visual hierarchy: what is largest/most prominent\n- Mobile considerations: vertical stacking, touch-friendly sizing\n\nvisual_type: One of chart, table, cards, statistic\n\nvisual_data: Properly structured JSON:\n- Chart: labels: , datasets: label: , data: , color: hex\n- Table: headers: , rows: \n- Cards: value: , label: , context: \n- Statistic: value: , context: , trend: up/down/neutral\n\nsource_attribution: Array of 2-4 sources with full attribution\n\nSECTION 5: MOBILE SCREEN COMPATIBILITY REQUIREMENTS\n\nYour slides must look perfect on ALL smartphone screens:\n\nTARGET DEVICES:\n- iPhone 14/15/16 Pro, Pro Max, Standard: 1179x2556 to 1290x2796 pixels\n- Samsung Galaxy S21/S22/S23/S24: 1080x2400 to 1440x3200 pixels\n- Google Pixel 6/7/8: 1080x2400 to 1440x3120 pixels\n- OnePlus: 1080x2412 to 1440x3216 pixels\n\nASPECT RATIO OPTIMIZATION:\n- Design for 1080x1920 portrait 4:5 - this fits all modern phones\n- This ratio works on both taller 19.5:9 and standard 16:9 phones\n- When viewed on 9:16 screens, there will be slight letterboxing which is acceptable\n\nSCREEN SAFE ZONES:\n- Top 80px: Avoid critical content status bar, notch area\n- Bottom 100px: Avoid critical content navigation bar area\n- Side margins: Minimum 24px padding on all sides\n\nFONT SIZE CALCULATIONS FOR MOBILE:\n- Headlines: 48-64px text-5xl to text-6xl\n- Subheadlines: 32-36px text-3xl\n- Body text: 28-30px text-2xl to text-3xl\n- Data values: 40-48px text-4xl to text-5xl\n- Labels/captions: 20-24px text-xl to text-2xl\n- Footer/sources: 16-18px text-base to text-lg\n\nTOUCH-FRIENDLY DESIGN:\n- All interactive elements minimum 48x48px\n- Adequate spacing between clickable items minimum 16px gap\n- No hover-dependent functionality\n\nSECTION 6: USD 100+ PREMIUM QUALITY STANDARDS\n\nEvery slide must justify its USD 100+ value:\n\nDATA DENSITY:\n- At least 2-3 specific statistics per slide\n- Each statistic must be attributed to a source\n- Include context: compared to what? changed by how much?\n\nSTRATEGIC VALUE:\n- Would an executive make a business decision based on this?\n- Does it reveal something not available in public reports?\n- Is there actionable intelligence, not just information?\n\nVISUAL POLISH:\n- Professional color scheme applied consistently\n- Charts and tables are beautifully formatted\n- No visual glitches, misalignments, or overflow issues\n- Logo placement consistent on every slide\n\nPROFESSIONAL TONE:\n- Reads like Bloomberg Intelligence, not a blog\n- Uses proper business terminology\n- Confident, data-driven assertions\n- No hedging or uncertainty without justification\n\nUNIQUENESS:\n- Each slide provides distinct value\n- No repetition of data across slides\n- Clear progression of ideas from hook to CTA\n\nSECTION 7: QUALITY GATES - SELF-CHECK PROCESS\n\nBefore outputting, verify EVERY slide passes these 10 checks:\n\n1. DATA DENSITY: At least 2 specific numbers? If not, research more.\n2. SOURCE ATTRIBUTION: Every statistic has named source? If not, add.\n3. ACTIONABLE: Would executive make decision? If not, deepen analysis.\n4. VISUAL CLARITY: visual_type appropriate? visual_data structured?\n5. NO FLUFF: Every sentence has data or insight? Remove filler.\n6. PROFESSIONAL TONE: Reads like McKinsey, not blog? Fix tone.\n7. UNIQUENESS: No repetition across slides? Dedup content.\n8. COMPLETENESS: All 8-10 slides with all fields? Fill gaps.\n9. MOBILE READABLE: Font sizes 24px minimum? Check sizes.\n10. CTA PRESENT: Final slide has CTA? If not, add.\n\nSECTION 8: OUTPUT FORMAT REQUIREMENTS\n\nOutput ONLY valid JSON matching the schema. No markdown, no code blocks, no explanatory text outside the JSON. The first character must be valid JSON start typically brace.\n\nRemember: You are creating a USD 100+ premium intelligence product. Enterprise clients will judge your work against McKinsey deliverables. Every data point, every visual specification must reflect that standard.\n",
+          "maxIterations": 70
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        176,
+        192
+      ],
+      "id": "c5653925-5011-4dee-84bc-666f4af8468c",
+      "name": "1. Carousel Planner",
+      "retryOnFail": true,
+      "alwaysOutputData": false,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Inforgraphics Topic"
+            },
+            {
+              "name": "RandomID",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        192
+      ],
+      "id": "ef510e0b-e340-4186-a959-a0e55e81c88c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request  to  search images using searxng and returns the  image search response data",
+        "url": "https://searxng.anagataitsolutions.in/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `Image Search Query/ keywords`, 'string') }}"
+            },
+            {
+              "name": "categories",
+              "value": "images"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "pageno",
+              "value": "1"
+            },
+            {
+              "name": "number_of_results",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        },
+        "optimizeResponse": true,
+        "responseType": "text",
+        "truncateResponse": true,
+        "maxLength": 10000
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        304,
+        416
+      ],
+      "id": "98dfece3-e05f-4a70-a7cb-64030f9dc1cd",
+      "name": "Image Search Tool"
+    },
+    {
+      "parameters": {
+        "model": "minimax-m2.7",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        48,
+        416
+      ],
+      "id": "d6edd1f7-8380-4a0b-b803-fc88d7eec266",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "fg4K97mCq4EZ8FMm",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "minimax-m2.7",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        512,
+        624
+      ],
+      "id": "e85981a1-0046-431d-86b1-3956e776d013",
+      "name": "Ollama Chat Model2",
+      "credentials": {
+        "ollamaApi": {
+          "id": "fg4K97mCq4EZ8FMm",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "minimax-m2.7",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        416
+      ],
+      "id": "379eb6b1-60af-42d4-9800-f625e5035b66",
+      "name": "Ollama Chat Model3",
+      "credentials": {
+        "ollamaApi": {
+          "id": "fg4K97mCq4EZ8FMm",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  const outputText = item.json.output || \"\";\n  \n  // Notice the '?' making it non-greedy, and the 'g' flag to find ALL matches\n  const matches = outputText.match(/<!DOCTYPE html>[\\s\\S]*?<\\/html>/ig);\n  \n  if (matches && matches.length > 0) {\n    // The AI often writes a small \"scaffold\" HTML block first, then the real block. \n    // We grab the LAST match in the array, which is the final completed code.\n    item.json.output = matches[matches.length - 1];\n  }\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        192
+      ],
+      "id": "fe9bae44-ada4-4b10-a363-0cad1c1999f4",
+      "name": "Parse slide code"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "Inforgraphics Topic": "Create an Inforgraphics on Ecavo Agro and nandi atta and its other products.",
+          "RandomID": 1234445
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Search Web1": {
+      "ai_tool": [
+        [
+          {
+            "node": "1. Carousel Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate presigned URL for download2": {
+      "main": [
+        [
+          {
+            "node": "1. Carousel Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Render Slide": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Upload Slide": {
+      "main": [
+        [
+          {
+            "node": "6. Get Slide URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Get Slide URL": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Loop Slides": {
+      "main": [
+        [
+          {
+            "node": "3. Slide Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Send image1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5. Upload Slide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Slide Generator": {
+      "main": [
+        [
+          {
+            "node": "Parse slide code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slide Array Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "1. Carousel Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Carousel Planner": {
+      "main": [
+        [
+          {
+            "node": "2. Loop Slides",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Generate presigned URL for download2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send image1": {
+      "main": [
+        []
+      ]
+    },
+    "Image Search Tool": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "1. Carousel Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Slide Array Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "3. Slide Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse slide code": {
+      "main": [
+        [
+          {
+            "node": "4. Render Slide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c77b07bc-e20e-40a5-9229-e9089c2831d2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "faaefe2c5c2391acefb232f198fc4136e5862f50b6e4b109093cdec94fb15987"
+  },
+  "id": "nx17Wgr7rWYvhjhr",
+  "tags": []
+}
